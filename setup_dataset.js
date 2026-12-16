@@ -37,29 +37,20 @@ function bootstrapDataset(originalData, size, random) {
 
         result.push({
             ...item,
-            Product_Name: `${item.Product_Name} #${i + 1}`
+            Product_Name: `${item.Product_Name} #${i + 1}`,
+            Product_ID: `${item.Product_ID}-${i + 1}`
         });
     }
 
     return result;
 }
 
-function generateTestDataset(originalData, size, seed) {
-
+export function generateTestDataset(originalData, size, seed) {
     const random = createRandom(seed);
 
     if (size <= originalData.length) {
-
-        return sampleDataset(
-            originalData,
-            size,
-            random
-        );
+        return sampleDataset(originalData, size, random);
     }
 
-    return bootstrapDataset(
-        originalData,
-        size,
-        random
-    );
+    return bootstrapDataset(originalData, size, random);
 }

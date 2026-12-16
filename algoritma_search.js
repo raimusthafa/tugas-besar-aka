@@ -68,3 +68,36 @@ export class Searcher extends SearchStrategy {
         return this.binarySearchRecursive(arr, target, field, mid + 1, high, steps);
     }
 }
+
+// ==== linear search ====
+
+export class LinearSearch extends SearchStrategy {
+
+    search(dataArray, keyword, field = "Product_Name") {
+
+        let steps = 0;
+
+        const target = normalizeValue(keyword);
+        for (let i = 0; i < dataArray.length; i++) {
+            steps++;
+
+            const currentValue = normalizeValue(
+                dataArray[i][field]
+            );
+
+            if (currentValue === target) {
+                return {
+                    foundData: dataArray[i],
+                    index: i,
+                    steps: steps
+                };
+            }
+        }
+
+        return {
+            foundData: null,
+            index: -1,
+            steps: steps
+        };
+    }
+}
