@@ -4,89 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pencarian Produk Gudang</title>
-    <style>
-      :root {
-        --bg: #eef1ee;
-        --panel: #fff;
-        --ink: #17251f;
-        --line: #c3cdc7;
-        --accent: #1d5c45;
-        --tag: #f2c230;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          15px/1.5 "Segoe UI",
-          system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 960px;
-        margin: 0 auto;
-        padding: 24px 16px;
-      }
-      h1 {
-        margin: 0 0 16px;
-        padding-left: 12px;
-        border-left: 10px solid var(--tag);
-      }
-      h2 {
-        font-size: 1.05rem;
-        margin: 24px 0 8px;
-      }
-      .kontrol {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: end;
-      }
-      label {
-        display: grid;
-        gap: 4px;
-      }
-      .cari {
-        flex: 1;
-        min-width: 200px;
-      }
-      input,
-      select,
-      button {
-        font: inherit;
-        padding: 8px 10px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        background: var(--panel);
-        color: var(--ink);
-      }
-      button {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
-        cursor: pointer;
-      }
-      .gulir {
-        overflow-x: auto;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        background: var(--panel);
-      }
-      th,
-      td {
-        padding: 7px 10px;
-        border-bottom: 1px solid var(--line);
-        text-align: left;
-        white-space: nowrap;
-      }
-      th {
-        background: var(--accent);
-        color: #fff;
-        font-weight: 600;
-      }
-    </style>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <main>
@@ -119,17 +37,45 @@
       <p id="status" role="status">Masukkan ID atau nama lengkap produk.</p>
 
       <section id="hasil" hidden>
+        <p id="ringkasan" class="ringkasan"></p>
         <h2>Kinerja pencarian</h2>
         <div class="gulir"><table id="kinerja"></table></div>
         <h2>Data produk</h2>
         <div class="gulir"><table id="produk"></table></div>
       </section>
+
+      <section class="kartu-grafik">
+        <div class="kepala-grafik">
+          <h2>Analisis Running Time: Binary vs Linear (100 – 100.000)</h2>
+          <div class="kontrol-grafik">
+            <select id="skenario-grafik" aria-label="Skenario grafik">
+              <option value="average">Average case</option>
+              <option value="worst">Worst case</option>
+              <option value="best">Best case</option>
+            </select>
+            <button type="button" id="ukur-grafik">Ukur ulang</button>
+          </div>
+        </div>
+        <canvas id="grafik-chart"></canvas>
+        <p id="catatan-grafik" class="catatan-grafik">
+          Menyiapkan pengukuran grafik...
+        </p>
+        <div class="gulir"><table id="tabel-grafik"></table></div>
+        <p class="kompleksitas">
+          <strong>Kelas kompleksitas:</strong>
+          Linear Search (iteratif) = <code>O(n)</code> &bull;
+          Binary Search (rekursif) = <code>O(log n)</code> &bull;
+          Merge Sort (pra-urut di luar timer) = <code>O(n log n)</code>
+        </p>
+      </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <script type="module">
       import { groceryData } from "./datasetnew.js";
       import { LinearSearch, Searcher } from "./algoritma_search.js";
       import { Sorter } from "./algoritma_sort.js";
+      import { inisialisasiGrafik } from "./grafik.js";
 
       const $ = (id) => document.getElementById(id);
       const ULANG = 1000; // pengulangan agar waktu bisa terukur
@@ -182,12 +128,14 @@
 
         const daftar = [];
         if (pilihan !== "binary")
-          daftar.push(["Linear search (iteratif)", linear, groceryData]);
+          daftar.push(["Linear search (iteratif)", linear, groceryData, "linear"]);
         if (pilihan !== "linear")
-          daftar.push(["Binary search (rekursif)", binary, terurut[field]]);
+          daftar.push(["Binary search (rekursif)", binary, terurut[field], "binary"]);
 
-        const kinerja = daftar.map(([nama, algoritma, data]) => {
+        const hasilUkur = {};
+        const kinerja = daftar.map(([nama, algoritma, data, kunci]) => {
           const h = ukur(algoritma, data, keyword, field);
+          hasilUkur[kunci] = h;
           return [
             nama,
             h.foundData ? "Ditemukan" : "Tidak ditemukan",
@@ -203,6 +151,19 @@
         for (const p of groceryData) {
           if (String(p[field]).trim().toLowerCase() === target) cocok.push(p);
         }
+
+        const bagianRingkasan = [];
+        if (hasilUkur.binary) {
+          bagianRingkasan.push(
+            `Binary selesai dalam <span class="nilai-binary">${(hasilUkur.binary.waktu * 1000).toFixed(3)} µs</span>`,
+          );
+        }
+        if (hasilUkur.linear) {
+          bagianRingkasan.push(
+            `Linear selesai dalam <span class="nilai-linear">${(hasilUkur.linear.waktu * 1000).toFixed(3)} µs</span>`,
+          );
+        }
+        $("ringkasan").innerHTML = bagianRingkasan.join(" &bull; ");
 
         isiTabel(
           $("kinerja"),
@@ -238,9 +199,14 @@
           : `Tidak ada produk yang cocok. Periksa ejaan, atau pilih dari daftar saran.`;
       }
 
-      $("field").addEventListener("change", isiSaran);
+      const perbaruiGrafik = inisialisasiGrafik(() => $("field").value);
+      $("field").addEventListener("change", () => {
+        isiSaran();
+        perbaruiGrafik();
+      });
       $("form").addEventListener("submit", cari);
       isiSaran();
+      perbaruiGrafik();
     </script>
   </body>
 </html>
