@@ -1,7 +1,3 @@
-function normalizeValue(value) {
-    return String(value ?? "").trim().toLowerCase();
-}
-
 export class SearchStrategy {
 
     search(dataArray, keyword, field) {
@@ -23,11 +19,9 @@ export class Searcher extends SearchStrategy {
             };
         }
 
-        const target = normalizeValue(keyword);
-
         return this.binarySearchRecursive(
             dataArray,
-            target,
+            keyword,
             field,
             0,
             dataArray.length - 1,
@@ -49,7 +43,7 @@ export class Searcher extends SearchStrategy {
         const mid = low + Math.floor((high - low) / 2);
         steps++;
 
-        const midValue = normalizeValue(arr[mid]?.[field]);
+        const midValue = arr[mid]?.[field];
 
         if (midValue === target) {
             return {
@@ -77,15 +71,12 @@ export class LinearSearch extends SearchStrategy {
 
         let steps = 0;
 
-        const target = normalizeValue(keyword);
         for (let i = 0; i < dataArray.length; i++) {
             steps++;
 
-            const currentValue = normalizeValue(
-                dataArray[i][field]
-            );
+            const currentValue = dataArray[i][field];
 
-            if (currentValue === target) {
+            if (currentValue === keyword) {
                 return {
                     foundData: dataArray[i],
                     index: i,

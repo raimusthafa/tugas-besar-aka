@@ -1,7 +1,3 @@
-function normalizeValue(value) {
-    return String(value ?? "").trim().toLowerCase();
-}
-
 export class Sorter {
 
     static mergeSort(arr, field = "Product_Name") {
@@ -34,8 +30,8 @@ export class Sorter {
 
         while (i < left.length && j < right.length) {
 
-            const valueLeft = normalizeValue(left[i][field]);
-            const valueRight = normalizeValue(right[j][field]);
+            const valueLeft = left[i][field];
+            const valueRight = right[j][field];
 
             if (valueLeft <= valueRight) {
 
