@@ -1,212 +1,217 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pencarian Produk Gudang</title>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <main>
-      <h1>Pencarian Produk Gudang</h1>
 
-      <form id="form" class="kontrol">
-        <label
-          >Cari berdasarkan
-          <select id="field">
-            <option value="Product_ID">ID produk</option>
-            <option value="Product_Name">Nama produk</option>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pencarian Produk Gudang</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <main>
+    <h1>Pencarian Produk Gudang</h1>
+
+    <form id="form" class="kontrol">
+      <label>Cari berdasarkan
+        <select id="field">
+          <option value="Product_ID">ID produk</option>
+          <option value="Product_Name">Nama produk</option>
+        </select>
+      </label>
+      <label class="cari">Kata kunci
+        <input id="keyword" list="saran" required autocomplete="off" />
+        <datalist id="saran"></datalist>
+      </label>
+      <label>Algoritma
+        <select id="algo">
+          <option value="keduanya">Keduanya</option>
+          <option value="linear">Linear search</option>
+          <option value="binary">Binary search</option>
+        </select>
+      </label>
+      <button>Cari produk</button>
+    </form>
+
+    <p id="status" role="status">Masukkan ID atau nama lengkap produk.</p>
+
+    <section id="hasil" hidden>
+      <p id="ringkasan" class="ringkasan"></p>
+      <h2>Kinerja pencarian</h2>
+      <div class="gulir">
+        <table id="kinerja"></table>
+      </div>
+      <h2>Data produk</h2>
+      <div class="gulir">
+        <table id="produk"></table>
+      </div>
+    </section>
+
+    <section class="kartu-grafik">
+      <div class="kepala-grafik">
+        <h2>Analisis Running Time: Binary vs Linear (100 – 100.000)</h2>
+        <div class="kontrol-grafik">
+          <select id="skenario-grafik" aria-label="Skenario grafik">
+            <option value="average">Average case</option>
+            <option value="worst">Worst case</option>
+            <option value="best">Best case</option>
           </select>
-        </label>
-        <label class="cari"
-          >Kata kunci
-          <input id="keyword" list="saran" required autocomplete="off" />
-          <datalist id="saran"></datalist>
-        </label>
-        <label
-          >Algoritma
-          <select id="algo">
-            <option value="keduanya">Keduanya</option>
-            <option value="linear">Linear search</option>
-            <option value="binary">Binary search</option>
-          </select>
-        </label>
-        <button>Cari produk</button>
-      </form>
-
-      <p id="status" role="status">Masukkan ID atau nama lengkap produk.</p>
-
-      <section id="hasil" hidden>
-        <p id="ringkasan" class="ringkasan"></p>
-        <h2>Kinerja pencarian</h2>
-        <div class="gulir"><table id="kinerja"></table></div>
-        <h2>Data produk</h2>
-        <div class="gulir"><table id="produk"></table></div>
-      </section>
-
-      <section class="kartu-grafik">
-        <div class="kepala-grafik">
-          <h2>Analisis Running Time: Binary vs Linear (100 – 100.000)</h2>
-          <div class="kontrol-grafik">
-            <select id="skenario-grafik" aria-label="Skenario grafik">
-              <option value="average">Average case</option>
-              <option value="worst">Worst case</option>
-              <option value="best">Best case</option>
-            </select>
-            <button type="button" id="ukur-grafik">Ukur ulang</button>
-          </div>
+          <button type="button" id="ukur-grafik">Ukur ulang</button>
         </div>
-        <canvas id="grafik-chart"></canvas>
-        <p id="catatan-grafik" class="catatan-grafik">
-          Menyiapkan pengukuran grafik...
-        </p>
-        <div class="gulir"><table id="tabel-grafik"></table></div>
-        <p class="kompleksitas">
-          <strong>Kelas kompleksitas:</strong>
-          Linear Search (iteratif) = <code>O(n)</code> &bull;
-          Binary Search (rekursif) = <code>O(log n)</code> &bull;
-          Merge Sort (pra-urut di luar timer) = <code>O(n log n)</code>
-        </p>
-      </section>
-    </main>
+      </div>
+      <canvas id="grafik-chart"></canvas>
+      <p id="catatan-grafik" class="catatan-grafik">
+        Menyiapkan pengukuran grafik...
+      </p>
+      <div class="gulir">
+        <table id="tabel-grafik"></table>
+      </div>
+      <p class="kompleksitas">
+        <strong>Kelas kompleksitas:</strong>
+        Linear Search (iteratif) = <code>O(n)</code> &bull;
+        Binary Search (rekursif) = <code>O(log n)</code>
+      </p>
+    </section>
+  </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-    <script type="module">
-      import { groceryData } from "./datasetnew.js";
-      import { LinearSearch, Searcher } from "./algoritma_search.js";
-      import { Sorter } from "./algoritma_sort.js";
-      import { inisialisasiGrafik } from "./grafik.js";
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script type="module">
+    import { groceryData } from "./datasetnew.js";
+    import { LinearSearch, Searcher } from "./algoritma_search.js";
+    import { Sorter } from "./algoritma_sort.js";
+    import { inisialisasiGrafik } from "./grafik.js";
 
-      const $ = (id) => document.getElementById(id);
-      const ULANG = 1000; // pengulangan agar waktu bisa terukur
+    const $ = (id) => document.getElementById(id);
+    const ULANG = 1000; // pengulangan agar waktu bisa terukur
 
-      // binary search butuh data terurut: urutkan sekali per field, di luar timer
-      const terurut = {
-        Product_ID: Sorter.mergeSort(groceryData, "Product_ID"),
-        Product_Name: Sorter.mergeSort(groceryData, "Product_Name"),
-      };
-      const linear = new LinearSearch();
-      const binary = new Searcher();
+    // binary search butuh data terurut: urutkan sekali per field, di luar timer
+    const terurut = {
+      Product_ID: Sorter.mergeSort(groceryData, "Product_ID"),
+      Product_Name: Sorter.mergeSort(groceryData, "Product_Name"),
+    };
+    const linear = new LinearSearch();
+    const binary = new Searcher();
 
-      function isiSaran() {
-        const field = $("field").value;
-        const unik = new Set();
-        for (const item of terurut[field]) unik.add(item[field]);
-        $("saran").replaceChildren(...[...unik].map((v) => new Option(v)));
-        $("keyword").value = "";
+    function isiSaran() {
+      const field = $("field").value;
+      const unik = new Set();
+      for (const item of terurut[field]) unik.add(item[field]);
+      $("saran").replaceChildren(...[...unik].map((v) => new Option(v)));
+      $("keyword").value = "";
+    }
+
+    function ukur(algoritma, data, keyword, field) {
+      let hasil;
+      const mulai = performance.now();
+      for (let i = 0; i < ULANG; i++)
+        hasil = algoritma.search(data, keyword, field);
+      const waktu = (performance.now() - mulai) / ULANG;
+      return { ...hasil, waktu };
+    }
+
+    function isiTabel(tabel, judul, baris) {
+      tabel.replaceChildren();
+      const kepala = tabel.createTHead().insertRow();
+      for (const teks of judul) {
+        const th = document.createElement("th");
+        th.textContent = teks;
+        kepala.append(th);
       }
-
-      function ukur(algoritma, data, keyword, field) {
-        let hasil;
-        const mulai = performance.now();
-        for (let i = 0; i < ULANG; i++)
-          hasil = algoritma.search(data, keyword, field);
-        const waktu = (performance.now() - mulai) / ULANG;
-        return { ...hasil, waktu };
+      const badan = tabel.createTBody();
+      for (const nilai of baris) {
+        const tr = badan.insertRow();
+        for (const v of nilai) tr.insertCell().textContent = v;
       }
+    }
 
-      function isiTabel(tabel, judul, baris) {
-        tabel.replaceChildren();
-        const kepala = tabel.createTHead().insertRow();
-        for (const teks of judul) {
-          const th = document.createElement("th");
-          th.textContent = teks;
-          kepala.append(th);
-        }
-        const badan = tabel.createTBody();
-        for (const nilai of baris) {
-          const tr = badan.insertRow();
-          for (const v of nilai) tr.insertCell().textContent = v;
-        }
-      }
+    function cari(event) {
+      event.preventDefault();
+      const field = $("field").value;
+      const keyword = $("keyword").value;
+      const pilihan = $("algo").value;
 
-      function cari(event) {
-        event.preventDefault();
-        const field = $("field").value;
-        const keyword = $("keyword").value;
-        const pilihan = $("algo").value;
+      const daftar = [];
+      if (pilihan !== "binary")
+        daftar.push(["Linear search (iteratif)", linear, groceryData, "linear"]);
+      if (pilihan !== "linear")
+        daftar.push(["Binary search (rekursif)", binary, terurut[field], "binary"]);
 
-        const daftar = [];
-        if (pilihan !== "binary")
-          daftar.push(["Linear search (iteratif)", linear, groceryData, "linear"]);
-        if (pilihan !== "linear")
-          daftar.push(["Binary search (rekursif)", binary, terurut[field], "binary"]);
-
-        const hasilUkur = {};
-        const kinerja = daftar.map(([nama, algoritma, data, kunci]) => {
-          const h = ukur(algoritma, data, keyword, field);
-          hasilUkur[kunci] = h;
-          return [
-            nama,
-            h.foundData ? "Ditemukan" : "Tidak ditemukan",
-            h.index,
-            h.steps,
-            (h.waktu * 1000).toFixed(3),
-          ];
-        });
-
-        // kumpulkan semua baris yang cocok (nama bisa kembar), di luar timer
-        const target = keyword.trim().toLowerCase();
-        const cocok = [];
-        for (const p of groceryData) {
-          if (String(p[field]).trim().toLowerCase() === target) cocok.push(p);
-        }
-
-        const bagianRingkasan = [];
-        if (hasilUkur.binary) {
-          bagianRingkasan.push(
-            `Binary selesai dalam <span class="nilai-binary">${(hasilUkur.binary.waktu * 1000).toFixed(3)} µs</span>`,
-          );
-        }
-        if (hasilUkur.linear) {
-          bagianRingkasan.push(
-            `Linear selesai dalam <span class="nilai-linear">${(hasilUkur.linear.waktu * 1000).toFixed(3)} µs</span>`,
-          );
-        }
-        $("ringkasan").innerHTML = bagianRingkasan.join(" &bull; ");
-
-        isiTabel(
-          $("kinerja"),
-          ["Algoritma", "Hasil", "Indeks", "Langkah", "Waktu rata-rata (µs)"],
-          kinerja,
-        );
-        isiTabel(
-          $("produk"),
-          [
-            "ID",
-            "Nama",
-            "Kategori",
-            "Supplier",
-            "Stok",
-            "Harga",
-            "Gudang",
-            "Status",
-          ],
-          cocok.map((p) => [
-            p.Product_ID,
-            p.Product_Name,
-            p.Catagory,
-            p.Supplier_Name,
-            p.Stock_Quantity,
-            p.Unit_Price,
-            p.Warehouse_Location,
-            p.Status,
-          ]),
-        );
-        $("hasil").hidden = false;
-        $("status").textContent = cocok.length
-          ? `${cocok.length} produk cocok dengan “${keyword.trim()}”.`
-          : `Tidak ada produk yang cocok. Periksa ejaan, atau pilih dari daftar saran.`;
-      }
-
-      const perbaruiGrafik = inisialisasiGrafik(() => $("field").value);
-      $("field").addEventListener("change", () => {
-        isiSaran();
-        perbaruiGrafik();
+      const hasilUkur = {};
+      const kinerja = daftar.map(([nama, algoritma, data, kunci]) => {
+        const h = ukur(algoritma, data, keyword, field);
+        hasilUkur[kunci] = h;
+        return [
+          nama,
+          h.foundData ? "Ditemukan" : "Tidak ditemukan",
+          h.index,
+          h.steps,
+          (h.waktu * 1000).toFixed(3),
+        ];
       });
-      $("form").addEventListener("submit", cari);
+
+      // kumpulkan semua baris yang cocok (nama bisa kembar), di luar timer
+      const target = keyword.trim().toLowerCase();
+      const cocok = [];
+      for (const p of groceryData) {
+        if (String(p[field]).trim().toLowerCase() === target) cocok.push(p);
+      }
+
+      const bagianRingkasan = [];
+      if (hasilUkur.binary) {
+        bagianRingkasan.push(
+          `Binary selesai dalam <span class="nilai-binary">${(hasilUkur.binary.waktu * 1000).toFixed(3)} µs</span>`,
+        );
+      }
+      if (hasilUkur.linear) {
+        bagianRingkasan.push(
+          `Linear selesai dalam <span class="nilai-linear">${(hasilUkur.linear.waktu * 1000).toFixed(3)} µs</span>`,
+        );
+      }
+      $("ringkasan").innerHTML = bagianRingkasan.join(" &bull; ");
+
+      isiTabel(
+        $("kinerja"),
+        ["Algoritma", "Hasil", "Indeks", "Langkah", "Waktu rata-rata (µs)"],
+        kinerja,
+      );
+      isiTabel(
+        $("produk"),
+        [
+          "ID",
+          "Nama",
+          "Kategori",
+          "Supplier",
+          "Stok",
+          "Harga",
+          "Gudang",
+          "Status",
+        ],
+        cocok.map((p) => [
+          p.Product_ID,
+          p.Product_Name,
+          p.Catagory,
+          p.Supplier_Name,
+          p.Stock_Quantity,
+          p.Unit_Price,
+          p.Warehouse_Location,
+          p.Status,
+        ]),
+      );
+      $("hasil").hidden = false;
+      $("status").textContent = cocok.length
+        ? `${cocok.length} produk cocok dengan “${keyword.trim()}”.`
+        : `Tidak ada produk yang cocok. Periksa ejaan, atau pilih dari daftar saran.`;
+    }
+
+    const perbaruiGrafik = inisialisasiGrafik(() => $("field").value);
+    $("field").addEventListener("change", () => {
       isiSaran();
       perbaruiGrafik();
-    </script>
-  </body>
+    });
+    $("form").addEventListener("submit", cari);
+    isiSaran();
+    perbaruiGrafik();
+  </script>
+</body>
+
 </html>

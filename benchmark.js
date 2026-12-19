@@ -3,9 +3,9 @@ import { generateTestDataset } from './setup_dataset.js';
 import { Sorter } from "./algoritma_sort.js";
 import { LinearSearch, Searcher } from "./algoritma_search.js";
 
-const UKURAN = [100, 1000, 5000, 10000, 50000, 100000]; // jumlah data yang diuji
-const ULANG = 100; //pengulangan tiap target
-const SAMPEL = 20; // jumlah target averahe case
+const UKURAN = [100, 1000, 5000, 10000, 50000, 100000];
+const ULANG = 100; 
+const SAMPEL = 20;
 
 const linear = new LinearSearch();
 const binary = new Searcher();
