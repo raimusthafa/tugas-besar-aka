@@ -56,10 +56,11 @@ export class Searcher extends SearchStrategy {
         // ke kiri jika nilai tengah lebih besar dari target
         if (midValue > target) {
             return this.binarySearchRecursive(arr, target, field, low, mid - 1, steps);
+        } else {
+            // ke kanan jika nilai tengah lebih kecil dari target
+            return this.binarySearchRecursive(arr, target, field, mid + 1, high, steps); 
         }
 
-        // ke kanan jika nilai tengah lebih kecil dari target
-        return this.binarySearchRecursive(arr, target, field, mid + 1, high, steps);
     }
 }
 
